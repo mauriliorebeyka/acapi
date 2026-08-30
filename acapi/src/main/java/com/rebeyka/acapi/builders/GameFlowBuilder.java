@@ -3,6 +3,8 @@ package com.rebeyka.acapi.builders;
 import java.util.Arrays;
 import java.util.List;
 
+import com.rebeyka.acapi.check.Checkable;
+import com.rebeyka.acapi.check.Checker;
 import com.rebeyka.acapi.entities.Game;
 import com.rebeyka.acapi.entities.Player;
 import com.rebeyka.acapi.entities.gameflow.FirstPlayerPolicy;
@@ -21,6 +23,8 @@ public class GameFlowBuilder {
 	private boolean staggerNewRound;
 	
 	private int initialRound;
+	
+	private Checkable<Player> passingCondition;
 
 	public GameFlowBuilder(Game game) {
 		this.game = game;
@@ -29,6 +33,7 @@ public class GameFlowBuilder {
 		this.firstPlayerPolicy = new SamePlayerFirstPlayerPolicy();
 		this.staggerNewRound = false;
 		this.initialRound = 1;
+		this.passingCondition = Checker.never();
 	}
 
 	public GameFlowBuilder withGamePhases(List<String> gamePhases) {
@@ -48,6 +53,11 @@ public class GameFlowBuilder {
 
 	public GameFlowBuilder withInitialRound(int initialRound) {
 		this.initialRound = initialRound;
+		return this;
+	}
+	
+	public GameFlowBuilder withPassingCondition(Checkable<Player> passingCondition) {
+		this.passingCondition = passingCondition;
 		return this;
 	}
 	
@@ -73,5 +83,9 @@ public class GameFlowBuilder {
 	
 	public int getInitialRound() {
 		return initialRound;
+	}
+	
+	public Checkable<Player> getPassingCondition() {
+		return passingCondition;
 	}
 }

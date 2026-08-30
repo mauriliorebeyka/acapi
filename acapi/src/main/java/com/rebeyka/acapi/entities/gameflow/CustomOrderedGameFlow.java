@@ -53,8 +53,4 @@ public class CustomOrderedGameFlow extends RoundRobinGameFlow {
 		super.nextRound();
 	}
 	
-	@Override
-	public void nextTurn() {
-		super.nextTurn();
-	}
 }

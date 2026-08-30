@@ -38,10 +38,7 @@ public class RoundRobinGameFlow extends GameFlow {
 	}
 
 	@Override
-	public void nextTurn(boolean pass) {
-		if (pass) {
-			passedPlayers.add(getCurrentPlayer());
-		}
+	public void nextTurn() {
 		if (allPlayersPassed()) {
 			return;
 		}

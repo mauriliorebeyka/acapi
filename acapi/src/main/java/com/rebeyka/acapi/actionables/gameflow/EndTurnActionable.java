@@ -4,8 +4,6 @@ import com.rebeyka.acapi.actionables.Actionable;
 
 public class EndTurnActionable extends Actionable {
 
-	private boolean pass;
-
 	public static final String ID = "EndTurn";
 	
 	public EndTurnActionable() {
@@ -14,12 +12,11 @@ public class EndTurnActionable extends Actionable {
 
 	public EndTurnActionable(boolean pass) {
 		super(ID);
-		this.pass = pass;
 	}
 
 	@Override
 	public void execute() {
-		getParent().getGame().getGameFlow().nextTurn(pass);
+		getParent().getGame().getGameFlow().nextTurn();
 	}
 
 	@Override

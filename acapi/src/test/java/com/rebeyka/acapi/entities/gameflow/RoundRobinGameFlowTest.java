@@ -1,6 +1,7 @@
 package com.rebeyka.acapi.entities.gameflow;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import com.rebeyka.acapi.builders.GameFlowBuilder;
+import com.rebeyka.acapi.check.Checkable;
 import com.rebeyka.acapi.entities.Game;
 import com.rebeyka.acapi.entities.Player;
 
@@ -31,6 +33,9 @@ public class RoundRobinGameFlowTest {
 	@Mock
 	private Player player3;
 
+	@Mock
+	private Checkable<Player> checkable;
+	
 	private List<Player> players;
 
 	private RoundRobinGameFlow playerOrder;
@@ -44,7 +49,7 @@ public class RoundRobinGameFlowTest {
 		players = Arrays.asList(player1, player2, player3);
 		when(game.getPlayers()).thenReturn(players);
 		builder = new GameFlowBuilder(game);
-		builder.withStaggerNewRound(false).withFirstPlayerPolicy(new SamePlayerFirstPlayerPolicy());
+		builder.withStaggerNewRound(false).withFirstPlayerPolicy(new SamePlayerFirstPlayerPolicy()).withPassingCondition(checkable);
 		playerOrder = new RoundRobinGameFlow(builder);
 	}
 
@@ -59,7 +64,7 @@ public class RoundRobinGameFlowTest {
 
 	@Test
 	public void testNextPlayer() {
-		playerOrder.nextTurn(true);
+		playerOrder.nextTurn();
 		assertThat(playerOrder.allPlayersPassed()).isEqualTo(false);
 		assertThat(playerOrder.getCurrentPlayer()).isEqualTo(player2);
 		assertThat(playerOrder.isPlayerActive(player1)).isEqualTo(false);
@@ -68,13 +73,15 @@ public class RoundRobinGameFlowTest {
 
 	@Test
 	public void testFullRound() {
-		playerOrder.nextTurn(true);
+		playerOrder.nextTurn();
 		assertThat(playerOrder.allPlayersPassed()).isEqualTo(false);
-		playerOrder.nextTurn(true);
+		playerOrder.nextTurn();
 		assertThat(playerOrder.allPlayersPassed()).isEqualTo(false);
-		playerOrder.nextTurn(true);
+		playerOrder.nextTurn();
+		when(checkable.check(any(Player.class))).thenReturn(true);
 		assertThat(playerOrder.allPlayersPassed()).isEqualTo(true);
 		playerOrder.nextRound();
+		when(checkable.check(any(Player.class))).thenReturn(false);
 		assertThat(playerOrder.getRound()).isEqualTo(2);
 		assertThat(playerOrder.getCurrentPlayer()).isEqualTo(player1);
 		assertThat(playerOrder.isPlayerActive(player1)).isEqualTo(true);
@@ -100,6 +107,7 @@ public class RoundRobinGameFlowTest {
 		for (int i = 0; i < 3; i++) {
 			playerOrder.nextTurn();
 		}
+		when(checkable.check(any(Player.class))).thenReturn(true);
 		assertThat(playerOrder.getCurrentPlayer()).isNull();
 	}
 

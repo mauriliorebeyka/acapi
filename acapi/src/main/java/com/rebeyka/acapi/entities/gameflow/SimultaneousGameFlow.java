@@ -31,13 +31,8 @@ public class SimultaneousGameFlow extends GameFlow {
 	}
 
 	@Override
-	public void nextTurn(boolean pass) {
+	public void nextTurn() {
 			
-	}
-
-	public boolean endTurn(Player player) {
-		passedPlayers.add(player);
-		return allPlayersPassed();
 	}
 
 

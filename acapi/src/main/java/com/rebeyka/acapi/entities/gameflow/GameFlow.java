@@ -1,10 +1,9 @@
 package com.rebeyka.acapi.entities.gameflow;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import com.rebeyka.acapi.builders.GameFlowBuilder;
+import com.rebeyka.acapi.check.Checkable;
 import com.rebeyka.acapi.entities.Game;
 import com.rebeyka.acapi.entities.Player;
 
@@ -18,13 +17,13 @@ public abstract class GameFlow {
 
 	protected List<Player> players;
 	
-	protected Set<Player> passedPlayers;
-
 	protected List<String> gamePhases;
 
 	protected FirstPlayerPolicy firstPlayerPolicy;
 
 	private int round;
+	
+	private Checkable<Player> passingCondition;
 
 	public GameFlow(GameFlowBuilder builder) {
 		if (builder.getGame() == null) {
@@ -41,8 +40,8 @@ public abstract class GameFlow {
 		this.gamePhases = builder.getGamePhases();
 		this.firstPlayerPolicy = builder.getFirstPlayerPolicy();
 		this.firstPlayerPolicy.setPlayers(players);
+		this.passingCondition = builder.getPassingCondition();
 		
-		this.passedPlayers = new HashSet<>();
 		this.round = builder.getInitialRound();
 	}
 
@@ -52,7 +51,6 @@ public abstract class GameFlow {
 
 	public void nextRound() {
 		round++;
-		passedPlayers.clear();
 		firstPlayer = firstPlayerPolicy.getNewFirstPlayer();
 	}
 
@@ -75,11 +73,11 @@ public abstract class GameFlow {
 	}
 	
 	public boolean isPlayerPassed(Player player) {
-		return passedPlayers.contains(player);
+		return passingCondition.check(player);
 	}
 	
 	public boolean allPlayersPassed() {
-		return passedPlayers.containsAll(players);
+		return players.stream().allMatch(passingCondition::check);
 	}
 	
 	public boolean isCurrentPlayer(Player p) {
@@ -96,11 +94,7 @@ public abstract class GameFlow {
 			return false;
 		}
 	}
-
-	public void nextTurn() {
-		nextTurn(true);
-	}
 	
-	public abstract void nextTurn(boolean pass);
+	public abstract void nextTurn();
 
 }

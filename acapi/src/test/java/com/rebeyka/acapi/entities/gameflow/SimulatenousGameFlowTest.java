@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import com.rebeyka.acapi.builders.GameFlowBuilder;
+import com.rebeyka.acapi.check.Checker;
 import com.rebeyka.acapi.entities.Game;
 import com.rebeyka.acapi.entities.Player;
 
@@ -48,18 +49,24 @@ public class SimulatenousGameFlowTest {
 
 	@Test
 	public void testEndTurn() {
-		playerOrder = new SimultaneousGameFlow(builder.withStaggerNewRound(false));
+		playerOrder = new SimultaneousGameFlow(builder.withStaggerNewRound(false).withPassingCondition(Checker.whenPlayer().id().contains("PASSED")));
+		when(player1.getId()).thenReturn("");
+		when(player2.getId()).thenReturn("");
+		when(player3.getId()).thenReturn("");
 		assertThat(playerOrder.getCurrentPlayer()).isEqualTo(player1);
 		assertThat(playerOrder.isPlayerActive(player1)).isTrue();
 		assertThat(playerOrder.isPlayerActive(player2)).isTrue();
 		assertThat(playerOrder.isPlayerActive(player3)).isTrue();
-		assertThat(playerOrder.endTurn(player1)).isFalse();
-		assertThat(playerOrder.endTurn(player2)).isFalse();
+		when(player1.getId()).thenReturn("PASSED 1");
+		when(player2.getId()).thenReturn("PASSED 2");
 		assertThat(playerOrder.isPlayerActive(player1)).isFalse();
 		assertThat(playerOrder.isPlayerActive(player2)).isFalse();
 		assertThat(playerOrder.isPlayerActive(player3)).isTrue();
-		assertThat(playerOrder.endTurn(player3)).isTrue();
+		when(player3.getId()).thenReturn("PASSED 3");
 		playerOrder.nextRound();
+		when(player1.getId()).thenReturn("");
+		when(player2.getId()).thenReturn("");
+		when(player3.getId()).thenReturn("");
 		assertThat(playerOrder.getRound()).isEqualTo(2);
 		assertThat(playerOrder.isPlayerActive(player1)).isTrue();
 		assertThat(playerOrder.isPlayerActive(player2)).isTrue();
@@ -68,11 +75,11 @@ public class SimulatenousGameFlowTest {
 
 	@Test
 	public void testNewRound() {
-		playerOrder = new SimultaneousGameFlow(builder.withStaggerNewRound(true));
+		playerOrder = new SimultaneousGameFlow(builder.withStaggerNewRound(true).withPassingCondition(Checker.whenPlayer().id().contains("PASSED")));
 		assertThat(playerOrder.getPlayersInOrder()).containsExactly(player1, player2, player3);
-		assertThat(playerOrder.endTurn(player1)).isFalse();
-		assertThat(playerOrder.endTurn(player2)).isFalse();
-		assertThat(playerOrder.endTurn(player3)).isTrue();
+		when(player1.getId()).thenReturn("PASSED 1");
+		when(player2.getId()).thenReturn("PASSED 2");
+		when(player3.getId()).thenReturn("PASSED 3");
 		assertThat(playerOrder.getCurrentPlayer()).isNull();
 	}
 }

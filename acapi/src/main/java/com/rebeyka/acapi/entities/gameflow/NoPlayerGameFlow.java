@@ -27,7 +27,7 @@ public class NoPlayerGameFlow extends GameFlow {
 	}
 
 	@Override
-	public void nextTurn(boolean pass) {
+	public void nextTurn() {
 		//EMPTY
 	}
 

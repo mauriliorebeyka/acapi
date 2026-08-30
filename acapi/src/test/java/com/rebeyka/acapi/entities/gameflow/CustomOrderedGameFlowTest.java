@@ -1,6 +1,7 @@
 package com.rebeyka.acapi.entities.gameflow;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import com.rebeyka.acapi.builders.GameFlowBuilder;
+import com.rebeyka.acapi.check.Checkable;
 import com.rebeyka.acapi.entities.Attribute;
 import com.rebeyka.acapi.entities.Game;
 import com.rebeyka.acapi.entities.Player;
@@ -30,8 +32,10 @@ public class CustomOrderedGameFlowTest {
 
 	@Mock
 	private Player player3;
-
+	
 	@Mock
+	private Checkable<Player> checkable; 
+
 	private List<Player> players;
 
 	private CustomOrderedGameFlow playerOrder;
@@ -48,7 +52,7 @@ public class CustomOrderedGameFlowTest {
 		players = Arrays.asList(player1, player2, player3);
 		when(game.getPlayers()).thenReturn(players);
 
-		builder = new GameFlowBuilder(game).withStaggerNewRound(true);
+		builder = new GameFlowBuilder(game).withStaggerNewRound(true).withPassingCondition(checkable);
 	}
 
 	@Test
@@ -63,6 +67,7 @@ public class CustomOrderedGameFlowTest {
 		assertThat(playerOrder.allPlayersPassed()).isEqualTo(false);
 		assertThat(playerOrder.getCurrentPlayer()).isEqualTo(player3);
 		playerOrder.nextTurn();
+		when(checkable.check(any(Player.class))).thenReturn(true);
 		assertThat(playerOrder.allPlayersPassed()).isEqualTo(true);
 	}
 

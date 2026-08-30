@@ -11,6 +11,10 @@ public abstract class ValueCheck<BASE, ROOT extends Checkable<BASE> & RootChecke
 		super(root, function);
 	}
 
+	public ROOT sameValueAs(Object other) {
+		return addTest(t -> valueAcessor.apply(t).equals(other), "same value as", "");
+	}
+	
 	public BacktrackingIntegerCheck<BASE, ROOT> asInt() {
 		return new BacktrackingIntegerCheck<>(this, p -> (int) valueAcessor.apply(function.apply(p)));
 	}

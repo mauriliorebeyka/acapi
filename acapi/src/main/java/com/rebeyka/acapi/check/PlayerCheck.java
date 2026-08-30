@@ -16,6 +16,6 @@ public class PlayerCheck extends BacktrackingPlayerCheck<Player,PlayerCheck> imp
 	
 	@Override
 	public PlayerCheck self() {
-		return new PlayerCheck(this, function);
+		return new PlayerCheck(this, f -> (Player)function.apply(f));
 	}
 }

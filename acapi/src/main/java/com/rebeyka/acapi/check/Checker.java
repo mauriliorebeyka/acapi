@@ -37,4 +37,13 @@ public class Checker {
 		};
 	}
 	
+	public static <T> Checkable<T> never() {
+		return new Checkable<T>() {
+			
+			@Override
+			public boolean check(T value) {
+				return false;
+			}
+		};
+	}
 }

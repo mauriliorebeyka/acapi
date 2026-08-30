@@ -5,22 +5,18 @@ import java.util.function.Function;
 import com.rebeyka.acapi.entities.Player;
 
 public class BacktrackingPlayerCheck<BASE, ROOT extends Checkable<BASE> & RootChecker<BASE, ROOT>>
-		extends AbstractCheck<ROOT, BASE, Player> {
+		extends BacktrackingPlayableCheck<BASE,ROOT> {
 
 	public BacktrackingPlayerCheck(Checkable<BASE> root, Function<BASE, Player> function) {
-		super(root, function);
-	}
-
-	public BacktrackingStringCheck<BASE, ROOT> id() {
-		return new BacktrackingStringCheck<>(this, f -> function.apply(f).getId());
+		super(root, f -> function.apply(f));
 	}
 
 	public ROOT isCurrentPlayer() {
-		return addTest(p -> p.getGame().getGameFlow().isCurrentPlayer(p), "is", "current player");
+		return addTest(p -> p.getGame().getGameFlow().isCurrentPlayer((Player)p), "is", "current player");
 	}
 
 	public ROOT isActivePlayer() {
-		return addTest(p -> p.getGame().getGameFlow().isPlayerActive(p), "is", "active player");
+		return addTest(p -> p.getGame().getGameFlow().isPlayerActive((Player)p), "is", "active player");
 	}
 
 }
