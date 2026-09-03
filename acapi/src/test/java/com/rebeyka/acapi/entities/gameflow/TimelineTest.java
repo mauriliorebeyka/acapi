@@ -20,9 +20,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import com.rebeyka.acapi.actionables.Actionable;
-import com.rebeyka.acapi.actionables.ChoiceActionable;
 import com.rebeyka.acapi.actionables.CostActionable;
 import com.rebeyka.acapi.entities.Cost;
+import com.rebeyka.acapi.entities.ExecutionStack;
 import com.rebeyka.acapi.entities.Game;
 import com.rebeyka.acapi.entities.Playable;
 
@@ -35,6 +35,9 @@ public class TimelineTest {
 	@Mock
 	private Game game;
 
+	@Mock
+	private ExecutionStack stack;
+	
 	@BeforeEach
 	public void before() {
 		openMocks(this);
@@ -46,6 +49,7 @@ public class TimelineTest {
 		when(mockCostActionable.copy(any(Play.class))).thenReturn(mockCostActionable);
 
 		timeline = new Timeline(game);
+		when(game.getExecutionStack()).thenReturn(stack);
 		builder = new Play.Builder().id("id").origin(mock(Playable.class)).cost(mockCost);
 	}
 
@@ -280,31 +284,6 @@ public class TimelineTest {
 	}
 
 	@Test
-	public void testChoiceActionable() {
-		ChoiceActionable mockActionable1 = mock(ChoiceActionable.class);
-		ChoiceActionable mockActionable2 = mock(ChoiceActionable.class);
-		when(mockActionable1.isSet()).thenReturn(true);
-		Play play1 = builder.actionables(Arrays.asList(mockActionable1, mockActionable2)).build();
-		when(mockActionable1.copy(play1)).thenReturn(mockActionable1);
-		when(mockActionable2.copy(play1)).thenReturn(mockActionable2);
-
-		timeline.queue(play1);
-		timeline.executeNext();
-		timeline.executeNext();
-		timeline.executeNext();
-		verify(mockActionable1).isSet();
-		verify(mockActionable1).copy(play1);
-		verify(mockActionable1).execute();
-		verify(mockActionable1).getId();
-		verify(mockActionable1).getMessage();
-		verify(mockActionable1).getParent();
-		verify(mockActionable2).isSet();
-		verify(mockActionable2).getId();
-		verify(mockActionable2).copy(play1);
-		verifyNoMoreInteractions(mockActionable1, mockActionable2);
-	}
-
-	@Test
 	public void testGameTriggersOrder() {
 		Actionable mockActionable1 = mock(Actionable.class);
 		Actionable mockActionable2 = mock(Actionable.class);
@@ -332,6 +311,7 @@ public class TimelineTest {
 		timeline.executeNext();
 		verify(game).getBeforeTriggerActionables(beforeActionable2);
 		verify(game,times(2)).getBeforeTriggerActionables(mockActionable2);
+		verify(game,times(4)).getExecutionStack();
 		verify(game).getAfterTriggerActionables(mockActionable1);
 		verify(game).getAfterTriggerActionables(afterActionable1);
 		verify(game).getAfterTriggerActionables(beforeActionable2);

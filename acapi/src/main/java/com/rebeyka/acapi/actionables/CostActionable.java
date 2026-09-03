@@ -11,7 +11,7 @@ import com.rebeyka.acapi.entities.Cost;
 import com.rebeyka.acapi.entities.Playable;
 import com.rebeyka.acapi.entities.gameflow.Play;
 
-public abstract class CostActionable extends ConditionalActionable {
+public abstract class CostActionable extends Actionable {
 
 	protected static Logger LOG = LogManager.getLogger();
 
@@ -27,7 +27,6 @@ public abstract class CostActionable extends ConditionalActionable {
 		this.costPlays = new ArrayList<>();
 	}
 
-	@Override
 	public boolean isSet() {
 		return cost.isPaid(getParent().getGame().getSelectedChoices());
 	}
@@ -42,13 +41,14 @@ public abstract class CostActionable extends ConditionalActionable {
 	}
 
 	@Override
-	public void execute() {
+	public ActionableReturn execute() {
 		selectedChoices = getParent().getGame().getSelectedChoices();
 		Play.Builder template = new Play.Builder().id("cost of " + getParent().getId()).cost(null)
 				.origin(getParent().getOrigin()).game(getParent().getGame());
 		costPlays = selectedChoices.reversed().stream()//.filter(p -> generatePlay(p) != null)
 				.map(p -> template.actionable(getActionable(p)).target(p).build()).toList();
 		getParent().getGame().setSelectedChoices(Collections.emptyList());
+		return ActionableReturn.empty();
 	}
 
 	@Override

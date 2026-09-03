@@ -8,7 +8,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.rebeyka.acapi.actionables.Actionable;
-import com.rebeyka.acapi.actionables.ConditionalActionable;
 import com.rebeyka.acapi.actionables.CostActionable;
 import com.rebeyka.acapi.entities.Game;
 
@@ -61,7 +60,7 @@ public class Timeline {
 	}
 
 	public boolean isNextConditional() {
-		return hasNext() && actionables.get(currentPosition) instanceof ConditionalActionable;
+		return hasNext() && actionables.get(currentPosition) instanceof CostActionable;
 	}
 
 	public boolean executeNext() {
@@ -69,19 +68,35 @@ public class Timeline {
 			Actionable actionable = actionables.get(currentPosition);
 			LOG.debug("Executing {}. Still {} actionables in the list ", actionable.getId(),
 					actionables.size() - currentPosition);
-			if (actionable instanceof ConditionalActionable conditionalActionable && !conditionalActionable.isSet()) {
-				if (conditionalActionable instanceof CostActionable) {
-					LOG.debug("Cost {} not paid", conditionalActionable);
+			if (actionable instanceof CostActionable costActionable) {
+				if (costActionable.isSet()) {
+					execute();
+					costActionable.getCostPlays().forEach(play -> queue(play, true));
+					return true;
+				} else {
+					LOG.debug("Cost {} not paid", costActionable);
 					cancelCurrentPlay();
+					return false;
 				}
-				return false;
 			} else {
 				execute();
-				if (actionable instanceof CostActionable costActionable) {
-					costActionable.getCostPlays().forEach(play -> queue(play, true));
-				}
 				return true;
 			}
+//			
+			
+//			if (actionable instanceof CostActionable conditionalActionable && !conditionalActionable.isSet()) {
+//				if (conditionalActionable instanceof CostActionable) {
+//					LOG.debug("Cost {} not paid", conditionalActionable);
+//					cancelCurrentPlay();
+//				}
+//				return false;
+//			} else {
+//				execute();
+//				if (actionable instanceof CostActionable costActionable) {
+//					costActionable.getCostPlays().forEach(play -> queue(play, true));
+//				}
+//				return true;
+//			}
 		}
 		LOG.debug("No actionables to execute");
 		return false;
@@ -96,7 +111,8 @@ public class Timeline {
 
 	private void execute() {
 		Actionable actionable = actionables.get(currentPosition);
-		actionable.execute();
+		com.rebeyka.acapi.actionables.ActionableReturn result = actionable.execute();
+		game.getExecutionStack().push(result);
 		String message = actionable.getMessage();
 		LOG.info(message);
 		logMessages.add(new LogEntry(actionable.getParent(), message));

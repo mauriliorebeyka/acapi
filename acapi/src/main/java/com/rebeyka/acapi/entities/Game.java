@@ -65,6 +65,8 @@ public class Game {
 	private List<Modifier<?>> modifiers;
 	
 	private GameEntityFinder finder;
+	
+	private ExecutionStack executionStack;
 
 	public Game(String id, List<Player> players) {
 		this.id = id;
@@ -85,6 +87,7 @@ public class Game {
 		this.playFactory = new DefaultPlayFactory(this);
 		this.modifiers = new ArrayList<>();
 		this.finder = new GameEntityFinder(this);
+		this.executionStack = new ExecutionStack();
 	}
 
 	public void setTimeline(Timeline timeline) {
@@ -122,7 +125,7 @@ public class Game {
 		LOG.info("{} declaring play {} from {} with skipQueue {}", declaringPlayer, play.getId(), play.getOrigin(), skipQueue);
 		Play newPlay = playFactory.copyOf(play, targets);
 		if (!timeline.hasNext() || skipQueue) {
-			if (play.isPossible() && play.areTargetsValid()) {
+			if (newPlay.isPossible() && newPlay.areTargetsValid()) {
 				timeline.queue(newPlay, skipQueue);
 				return true;
 			}
@@ -328,5 +331,9 @@ public class Game {
 
 	public List<Play> getQueuedPlays() {
 		return queuedPlays;
+	}
+	
+	public ExecutionStack getExecutionStack() {
+		return executionStack;
 	}
 }

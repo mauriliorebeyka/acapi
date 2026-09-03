@@ -7,8 +7,8 @@ public class EmptyActionable extends Actionable{
 	}
 
 	@Override
-	public void execute() {
-		
+	public ActionableReturn execute() {
+		return ActionableReturn.empty();
 	}
 
 	@Override

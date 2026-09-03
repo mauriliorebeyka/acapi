@@ -1,6 +1,8 @@
 package com.rebeyka.acapi.actionables.gameflow;
 
 import com.rebeyka.acapi.actionables.Actionable;
+import com.rebeyka.acapi.actionables.ActionableReturn;
+import com.rebeyka.acapi.entities.Types;
 
 public class EndTurnActionable extends Actionable {
 
@@ -15,8 +17,11 @@ public class EndTurnActionable extends Actionable {
 	}
 
 	@Override
-	public void execute() {
+	public ActionableReturn execute() {
 		getParent().getGame().getGameFlow().nextTurn();
+		//TODO Setting this variable here doesn't look a good idea, maybe find a better way to get the turn flow going
+		getParent().getOrigin().getAttribute("PASSED_TURN",Types.BOOLEAN).setValue(true);
+		return ActionableReturn.empty();
 	}
 
 	@Override

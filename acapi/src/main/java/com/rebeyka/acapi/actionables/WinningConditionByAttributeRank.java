@@ -20,10 +20,11 @@ public class WinningConditionByAttributeRank extends WinningCondition {
 	}
 
 	@Override
-	public void execute() {
+	public ActionableReturn execute() {
 		Comparator<Player> comparator = Comparator.comparing(p -> p.getAttribute(attributeName));
 		rank = new ArrayList<>(game.getPlayers());
 		rank.sort(comparator.reversed());
+		return ActionableReturn.empty();
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package com.rebeyka.acapi.actionables.gameflow;
 
 import com.rebeyka.acapi.actionables.Actionable;
+import com.rebeyka.acapi.actionables.ActionableReturn;
 import com.rebeyka.acapi.builders.GameFlowBuilder;
 import com.rebeyka.acapi.entities.Game;
 import com.rebeyka.acapi.entities.gameflow.NoPlayerGameFlow;
@@ -12,11 +13,12 @@ public class EndGameActionable extends Actionable {
 	}
 
 	@Override
-	public void execute() {
+	public ActionableReturn execute() {
 		Game game = getParent().getGame();
 		game.setGameFlow(
 				new NoPlayerGameFlow(new GameFlowBuilder(game).withInitialRound(game.getGameFlow().getRound())));
 		game.end();
+		return ActionableReturn.empty();
 	}
 
 	@Override

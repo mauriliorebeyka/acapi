@@ -34,10 +34,11 @@ public class ChangeAttributeActionable<T extends Comparable<? super T>> extends 
 	}
 
 	@Override
-	public void execute() {
+	public ActionableReturn execute() {
 		originalValue = attribute.getValue();
-		origin.getRawAttribute(attribute.getName(), attribute.getType())
-				.setValue(function.apply(origin.getRawAttribute(attribute.getName(), attribute.getType()).getValue()));
+		T newValue = function.apply(origin.getRawAttribute(attribute.getName(), attribute.getType()).getValue());
+		origin.getRawAttribute(attribute.getName(), attribute.getType()).setValue(newValue);
+		return ActionableReturn.empty();
 	}
 
 	@Override

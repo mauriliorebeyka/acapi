@@ -3,6 +3,7 @@ package com.rebeyka.acapi.builders;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.rebeyka.acapi.check.Checker;
 import com.rebeyka.acapi.entities.Game;
 import com.rebeyka.acapi.entities.Player;
 import com.rebeyka.acapi.entities.gameflow.RoundRobinGameFlow;
@@ -36,7 +37,10 @@ public abstract class GameSetup {
 			throw new WrongPlayerCountException("Wrong number of players");
 		}
 		game = new Game(gameId, players);
-		game.setGameFlow(new RoundRobinGameFlow(new GameFlowBuilder(game)));
+		//TODO This passingCondition here doesn't sound ideal, since you need to explicitly declare this parameter. Even if
+		//parameters become implicitly declared, if the caller decides to use a custom passing condition, then we'll end up having that
+		//stray parameter
+		game.setGameFlow(new RoundRobinGameFlow(new GameFlowBuilder(game).withPassingCondition(Checker.whenPlayer().attribute("PASSED_TURN").sameValueAs(true))));
 
 		players.stream().forEach(this::playerSetup);
 		gameSetup(game);

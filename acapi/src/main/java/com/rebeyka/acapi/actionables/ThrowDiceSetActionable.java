@@ -14,10 +14,11 @@ public class ThrowDiceSetActionable<T> extends Actionable {
 	}
 
 	@Override
-	public void execute() {
+	public ActionableReturn execute() {
 		this.getDice().rerollAll();
 		Attribute<DiceSet<T>> attr = getParent().getOrigin().getAttribute("DICE_ROLL", Types.diceSetOf(dice));
 		attr.setValue(dice);
+		return ActionableReturn.empty();
 	}
 
 	@Override

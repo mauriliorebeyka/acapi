@@ -24,9 +24,8 @@ public class ActionableTest {
 		}
 
 		@Override
-		public void execute() {
-			// TODO Auto-generated method stub
-			
+		public ActionableReturn execute() {
+			return ActionableReturn.empty();
 		}
 
 		@Override

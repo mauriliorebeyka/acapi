@@ -13,7 +13,7 @@ public abstract class Actionable extends GameEntity implements Cloneable {
 		super(id);
 	}
 
-	public abstract void execute();
+	public abstract ActionableReturn execute();
 
 	public abstract void rollback();
 

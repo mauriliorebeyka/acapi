@@ -1,6 +1,7 @@
 package com.rebeyka.acapi.actionables.gameflow;
 
 import com.rebeyka.acapi.actionables.Actionable;
+import com.rebeyka.acapi.actionables.ActionableReturn;
 
 public class EndRoundActionable extends Actionable{
 
@@ -11,8 +12,9 @@ public class EndRoundActionable extends Actionable{
 	}
 
 	@Override
-	public void execute() {
+	public ActionableReturn execute() {
 		getParent().getGame().getGameFlow().nextRound();
+		return ActionableReturn.empty();
 	}
 
 	@Override

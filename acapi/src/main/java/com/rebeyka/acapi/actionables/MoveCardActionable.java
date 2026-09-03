@@ -18,10 +18,11 @@ public class MoveCardActionable extends Actionable {
 	}
 
 	@Override
-	public void execute() {
+	public ActionableReturn execute() {
 		//TODO add generic types
 		originPlayArea.getAll().removeAll(getParent().getTargets());
 		targetPlayArea.addAll(getParent().getTargets());
+		return ActionableReturn.empty();
 	}
 
 	@Override
