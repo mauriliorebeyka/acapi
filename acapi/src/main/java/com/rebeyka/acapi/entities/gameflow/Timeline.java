@@ -82,21 +82,6 @@ public class Timeline {
 				execute();
 				return true;
 			}
-//			
-			
-//			if (actionable instanceof CostActionable conditionalActionable && !conditionalActionable.isSet()) {
-//				if (conditionalActionable instanceof CostActionable) {
-//					LOG.debug("Cost {} not paid", conditionalActionable);
-//					cancelCurrentPlay();
-//				}
-//				return false;
-//			} else {
-//				execute();
-//				if (actionable instanceof CostActionable costActionable) {
-//					costActionable.getCostPlays().forEach(play -> queue(play, true));
-//				}
-//				return true;
-//			}
 		}
 		LOG.debug("No actionables to execute");
 		return false;
@@ -111,8 +96,7 @@ public class Timeline {
 
 	private void execute() {
 		Actionable actionable = actionables.get(currentPosition);
-		com.rebeyka.acapi.actionables.ActionableReturn result = actionable.execute();
-		game.getExecutionStack().push(result);
+		game.getExecutionStack().push(actionable.execute());
 		String message = actionable.getMessage();
 		LOG.info(message);
 		logMessages.add(new LogEntry(actionable.getParent(), message));
