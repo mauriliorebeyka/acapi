@@ -294,7 +294,7 @@ public class TimelineTest {
 		when(mockActionable2.getId()).thenReturn("mockActionable2");
 		when(mockActionable2.copy(play1)).thenReturn(mockActionable2);
 		Actionable beforeActionable2 = mock(Actionable.class);
-		Play play2 = builder.actionable(beforeActionable2).build();
+		Play play2 = builder.actionable(beforeActionable2).immediate(true).build();
 		when(beforeActionable2.getId()).thenReturn("beforeActionable2");
 		when(beforeActionable2.copy(play2)).thenReturn(beforeActionable2);
 		Actionable afterActionable1 = mock(Actionable.class);

@@ -59,37 +59,22 @@ public class GameTest {
 		when(play.isPossible()).thenReturn(true);
 		when(play.isEnabledToPlayer(mockPlayer)).thenReturn(true);
 		when(play.areTargetsValid()).thenReturn(true);
+		when(play.isImmediate()).thenReturn(true);
 		when(mockPlayFactory.copyOf(play, List.of(mockPlayer))).thenReturn(play);
 		when(mockTimeline.hasNext()).thenReturn(false);
 
 		assertThat(game.declarePlay(mockPlayer, play, mockPlayer)).isTrue();
 		verify(mockTimeline).hasNext();
-		verify(mockTimeline).queue(play, false);
+		verify(mockTimeline).queue(play);
+		verify(mockTimeline,times(2)).getLogMessages();
 		verify(play).isEnabledToPlayer(mockPlayer);
 		verify(play).isPossible();
 		verify(play).areTargetsValid();
 		verify(play).getOrigin();
 		verify(play).getId();
+		verify(play).isImmediate();
 		verifyNoMoreInteractions(mockTimeline);
 		verifyNoMoreInteractions(play);
-		assertThat(game.getQueuedPlays()).isEmpty();
-	}
-
-	@Test
-	public void testDeclarePlayQueued() {
-		Play play = mock(Play.class);
-		when(play.isEnabledToPlayer(mockPlayer)).thenReturn(true);
-		when(mockPlayFactory.copyOf(play, List.of(mockPlayer))).thenReturn(play);
-		when(mockTimeline.hasNext()).thenReturn(true);
-
-		assertThat(game.declarePlay(mockPlayer, play, mockPlayer)).isTrue();
-		verify(mockTimeline).hasNext();
-		verify(play).isEnabledToPlayer(mockPlayer);
-		verify(play).getOrigin();
-		verify(play).getId();
-		verifyNoMoreInteractions(mockTimeline);
-		verifyNoMoreInteractions(play);
-		assertThat(game.getQueuedPlays()).containsExactly(play);
 	}
 
 	@Test
@@ -102,13 +87,14 @@ public class GameTest {
 
 		assertThat(game.declarePlay(mockPlayer, play, mockPlayer)).isFalse();
 		verify(mockTimeline).hasNext();
+		verify(mockTimeline,times(2)).getLogMessages();
 		verify(play).getOrigin();
 		verify(play).isEnabledToPlayer(mockPlayer);
 		verify(play).getId();
 		verify(play).isPossible();
+		verify(play).isImmediate();
 		verifyNoMoreInteractions(mockTimeline);
 		verifyNoMoreInteractions(play);
-		assertThat(game.getQueuedPlays()).isEmpty();
 	}
 
 	@Test
@@ -117,58 +103,22 @@ public class GameTest {
 		when(play.isPossible()).thenReturn(true);
 		when(play.areTargetsValid()).thenReturn(true);
 		when(play.isEnabledToPlayer(mockPlayer)).thenReturn(true);
+		when(play.isImmediate()).thenReturn(true);
 		when(mockPlayFactory.copyOf(play, List.of(mockPlayer))).thenReturn(play);
 		when(mockTimeline.hasNext()).thenReturn(true);
 
-		assertThat(game.declarePlay(mockPlayer, play, List.of(mockPlayer), true)).isTrue();
+		assertThat(game.declarePlay(mockPlayer, play, List.of(mockPlayer))).isTrue();
 		verify(mockTimeline).hasNext();
-		verify(mockTimeline).queue(play, true);
+		verify(mockTimeline).queue(play);
+		verify(mockTimeline,times(2)).getLogMessages();
 		verify(play).isEnabledToPlayer(mockPlayer);
 		verify(play).isPossible();
 		verify(play).areTargetsValid();
 		verify(play).getOrigin();
 		verify(play).getId();
+		verify(play,times(2)).isImmediate();
 		verifyNoMoreInteractions(mockTimeline);
 		verifyNoMoreInteractions(play);
-		assertThat(game.getQueuedPlays()).isEmpty();
-	}
-
-	@Test
-	public void testExecuteNextQueuedPlays() {
-		Play queuedPlay1 = mock(Play.class);
-		Play queuedPlay2 = mock(Play.class);
-		Ranking ranking = mock(Ranking.class);
-		game.setRanking(ranking);
-		game.getQueuedPlays().addAll(List.of(queuedPlay1, queuedPlay2));
-
-		when(mockTimeline.hasNext()).thenReturn(false);
-		when(mockTimeline.executeNext()).thenReturn(true);
-		when(queuedPlay1.isPossible()).thenReturn(true);
-		when(queuedPlay1.isEnabledToPlayer(mockPlayer)).thenReturn(true);
-		when(queuedPlay1.areTargetsValid()).thenReturn(true);
-		when(queuedPlay2.isPossible()).thenReturn(false);
-
-		assertThat(game.executeNext()).isTrue();
-		verify(mockTimeline, times(3)).hasNext();
-		verify(mockTimeline).executeNext();
-		verify(mockTimeline).queue(queuedPlay1);
-		verify(queuedPlay1).isPossible();
-		verify(queuedPlay1).areTargetsValid();
-		verify(queuedPlay2).isPossible();
-		verify(ranking, times(2)).updateRanking(List.of(mockPlayer, mockOpponent));
-		verifyNoMoreInteractions(mockTimeline, queuedPlay1, queuedPlay2, ranking);
-
-	}
-
-	@Test
-	public void testExecuteNextHasNext() {
-		when(mockTimeline.executeNext()).thenReturn(true);
-		when(mockTimeline.hasNext()).thenReturn(true);
-
-		assertThat(game.executeNext()).isTrue();
-		verify(mockTimeline).executeNext();
-		verify(mockTimeline).hasNext();
-		verifyNoMoreInteractions(mockTimeline);
 	}
 
 	@Test
@@ -185,7 +135,6 @@ public class GameTest {
 		when(mockTimeline.executeNext()).thenReturn(true, false);
 		assertThat(game.executeAll()).isTrue();
 		verify(mockTimeline, times(2)).executeNext();
-		verify(mockTimeline).hasNext();
 		verifyNoMoreInteractions(mockTimeline);
 	}
 

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -44,8 +43,6 @@ public class Game {
 
 	private Timeline timeline;
 
-	private List<Play> queuedPlays;
-
 	private Multimap<Integer, Trigger> afterTriggers;
 
 	private Multimap<Integer, Trigger> beforeTriggers;
@@ -73,7 +70,6 @@ public class Game {
 		this.players = players;
 		this.playAreas = new HashMap<>();
 		this.timeline = new Timeline(this);
-		this.queuedPlays = new LinkedList<Play>();
 		this.afterTriggers = ArrayListMultimap.create();
 		this.beforeTriggers = ArrayListMultimap.create();
 		List<GameFlow> gameFlow = new ArrayList<>();
@@ -111,32 +107,34 @@ public class Game {
 	}
 
 	public boolean declarePlay(Player declaringPlayer, Play play) {
-		return declarePlay(declaringPlayer, play, Collections.emptyList(), false);
-	}
-	
-	public boolean declarePlay(Player declaringPlayer, Play play, Playable target) {
-		return declarePlay(declaringPlayer, play, List.of(target), false);
+		return declarePlay(declaringPlayer, play, Collections.emptyList());
 	}
 
-	public boolean declarePlay(Player declaringPlayer, Play play, List<Playable> targets, boolean skipQueue) {
+	public boolean declarePlay(Player declaringPlayer, Play play, Playable target) {
+		return declarePlay(declaringPlayer, play, List.of(target));
+	}
+	
+	public boolean declarePlay(Player declaringPlayer, Play play, List<Playable> targets) {
 		if (!play.isEnabledToPlayer(declaringPlayer)) {
 			LOG.info("Player {} cannot declare play {}", declaringPlayer, play.getId());
 		}
-		LOG.info("{} declaring play {} from {} with skipQueue {}", declaringPlayer, play.getId(), play.getOrigin(), skipQueue);
+		LOG.info("{} declaring play {} from {} with skipQueue {}", declaringPlayer, play.getId(), play.getOrigin(), play.isImmediate());
 		Play newPlay = playFactory.copyOf(play, targets);
-		if (!timeline.hasNext() || skipQueue) {
-			if (newPlay.isPossible() && newPlay.areTargetsValid()) {
-				timeline.queue(newPlay, skipQueue);
+		if (!timeline.hasNext() || play.isImmediate()) {
+			if (isValidPlay(newPlay)) {
+				timeline.queue(newPlay);
 				return true;
 			}
-		} else {
-			LOG.info("Timeline busy, so queueing for the future");
-			queuedPlays.add(newPlay);
-			return true;
 		}
 		return false;
 	}
 
+	public boolean isValidPlay(Play play) {
+		boolean followsLast = getLog(1).isEmpty() || getLog(1).getLast().getParent().getFollows().isEmpty()
+				|| getLog(1).getLast().getParent().getFollows().contains(getId());
+		return play.isPossible() && play.areTargetsValid() && followsLast;
+	}
+	
 	public Card createCard(String id, Player owner) {
 		if (finder.hasPlayable(id)) {
 			throw new DuplicatedPlayableException("Card with id %s already exists".formatted(id));
@@ -218,13 +216,6 @@ public class Game {
 	public boolean executeNext() {
 		if (timeline.executeNext()) {
 			ranking.updateRanking(players);
-			while (!timeline.hasNext() && !queuedPlays.isEmpty()) {
-				LOG.debug("Timeline finished last queued actionable, checking for more queued plays");
-				Play nextPlay = queuedPlays.removeFirst();
-				if (nextPlay.isPossible() && nextPlay.areTargetsValid()) {
-					timeline.queue(nextPlay);
-				}
-			}
 			return true;
 		}
 		return false;
@@ -327,10 +318,6 @@ public class Game {
 	
 	public List<Actionable> getQueuedActionables() {
 		return timeline.getQueuedActionables();
-	}
-
-	public List<Play> getQueuedPlays() {
-		return queuedPlays;
 	}
 	
 	public ExecutionStack getExecutionStack() {

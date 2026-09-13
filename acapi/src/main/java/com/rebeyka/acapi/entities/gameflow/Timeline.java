@@ -38,12 +38,8 @@ public class Timeline {
 	}
 
 	public void queue(Play newPlay) {
-		queue(newPlay, false);
-	}
-
-	public void queue(Play newPlay, boolean skipCurrentQueue) {
 		LOG.info("Queueing play {} from {} against {}", newPlay.getId(), newPlay.getOrigin(), newPlay.getTargets());
-		int position = skipCurrentQueue ? currentPosition : actionables.size();
+		int position = newPlay.isImmediate() ? currentPosition : actionables.size();
 		if (newPlay.getCost() != null) {
 			Actionable costActionable = newPlay.getCost().getCostActionable().copy(newPlay);
 			actionables.add(position++,costActionable);
@@ -59,10 +55,6 @@ public class Timeline {
 		return currentPosition < actionables.size();
 	}
 
-	public boolean isNextConditional() {
-		return hasNext() && actionables.get(currentPosition) instanceof CostActionable;
-	}
-
 	public boolean executeNext() {
 		if (hasNext()) {
 			Actionable actionable = actionables.get(currentPosition);
@@ -71,7 +63,7 @@ public class Timeline {
 			if (actionable instanceof CostActionable costActionable) {
 				if (costActionable.isSet()) {
 					execute();
-					costActionable.getCostPlays().forEach(play -> queue(play, true));
+					costActionable.getCostPlays().forEach(play -> queue(play));
 					return true;
 				} else {
 					LOG.debug("Cost {} not paid", costActionable);
@@ -102,9 +94,9 @@ public class Timeline {
 		logMessages.add(new LogEntry(actionable.getParent(), message));
 		currentPosition++;
 		if (currentPosition < actionables.size()) {
-			game.getBeforeTriggerActionables(actionables.get(currentPosition)).forEach(p -> queue(p,true));
+			game.getBeforeTriggerActionables(actionables.get(currentPosition)).forEach(p -> queue(p));
 		}
-		game.getAfterTriggerActionables(actionable).forEach(p -> queue(p,true));
+		game.getAfterTriggerActionables(actionable).forEach(p -> queue(p));
 	}
 
 	public void cancelCurrentPlay() {
