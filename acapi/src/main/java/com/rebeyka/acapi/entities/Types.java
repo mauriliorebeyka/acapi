@@ -13,6 +13,11 @@ public class Types {
 		return TypeToken.of(clazz);
 	}
 
+	@SuppressWarnings("unchecked")
+	public static final <T> TypeToken<T> of(T instance) {
+		return TypeToken.of((Class<T>) instance.getClass());
+	}
+
 	public static final <T> TypeToken<DiceSet<T>> diceSetOf(TypeToken<T> typeToken) {
 		return new TypeToken<DiceSet<T>>() {
 			private static final long serialVersionUID = -2517161861049526012L;

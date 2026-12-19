@@ -26,7 +26,7 @@ public class Play extends GameEntity {
 
 	private Checkable<Playable> condition;
 
-	private Checkable<Playable> validTarget;
+	private List<Checkable<Playable>> validTarget;
 
 	private List<Actionable> actionables;
 
@@ -72,7 +72,7 @@ public class Play extends GameEntity {
 		return condition;
 	}
 
-	public Checkable<Playable> getValidTarget() {
+	public List<Checkable<Playable>> getValidTarget() {
 		return validTarget;
 	}
 
@@ -105,7 +105,16 @@ public class Play extends GameEntity {
 	}
 
 	public boolean areTargetsValid() {
-		return getTargets().stream().allMatch(t -> validTarget.check(t));
+		if (validTarget.isEmpty()) {
+			return getTargets().isEmpty();
+		}
+		for (int i = 0; i < getTargets().size(); i++) {
+			Checkable<Playable> checker = validTarget.get( i >= validTarget.size() ? validTarget.size() - 1 : i);
+			if (!checker.check(getTargets().get(i))) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public Builder copy() {
@@ -128,7 +137,7 @@ public class Play extends GameEntity {
 
 		private Checkable<Playable> condition;
 
-		private Checkable<Playable> validTarget;
+		private List<Checkable<Playable>> validTarget;
 
 		private List<Actionable> actionables;
 
@@ -141,7 +150,7 @@ public class Play extends GameEntity {
 		public Builder() {
 			this.enablePlayers = Checker.always();
 			this.condition = Checker.always();
-			this.validTarget = Checker.always();
+			this.validTarget = List.of(Checker.always());
 			this.actionables = new ArrayList<>();
 			this.follows = new ArrayList<>();
 		}
@@ -200,7 +209,7 @@ public class Play extends GameEntity {
 			return this;
 		}
 
-		public Builder validTargets(Checkable<Playable> validTarget) {
+		public Builder validTargets(List<Checkable<Playable>> validTarget) {
 			this.validTarget = validTarget;
 			return this;
 		}
