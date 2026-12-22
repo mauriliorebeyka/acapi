@@ -33,19 +33,24 @@ public class AttributeValue<T extends Comparable<? super T>> {
         return newValue;
     }
 
-    public AttributeValue<T> min() {
+    public Value<T> get() {
+        this.valueFunction = Attribute::getValue;
+        return getValue();
+    }
+
+    public Value<T> min() {
         this.valueFunction = Attribute::getMinValue;
-        return this;
+        return getValue();
     }
 
-    public AttributeValue<T> max() {
+    public Value<T> max() {
         this.valueFunction = Attribute::getMaxValue;
-        return this;
+        return getValue();
     }
 
-    public AttributeValue<T> initial() {
+    public Value<T> initial() {
         this.valueFunction = Attribute::getInitialValue;
-        return this;
+        return getValue();
     }
 
 }

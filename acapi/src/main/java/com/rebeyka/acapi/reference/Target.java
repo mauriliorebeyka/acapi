@@ -10,7 +10,7 @@ public interface Target {
 
     Playable getTarget(Play play);
 
-    default Target index(int index) {
+    public static Target index(int index) {
         return play -> {
             List<Playable> targets = play.getTargets();
             if (index < 0 || index >= targets.size()) {
@@ -20,15 +20,15 @@ public interface Target {
         };
     }
 
-    default Target origin() {
+    public static Target origin() {
         return play -> play.getOrigin();
     }
 
-    default Target stack() {
+    public static Target stack() {
         return play -> play.getGame().getExecutionStack().pop(Playable.class);
     }
 
-    default Target last() {
+    public static Target last() {
         return play -> {
             List<Playable> targets = play.getTargets();
             if (targets.isEmpty()) {
@@ -38,7 +38,7 @@ public interface Target {
         };
     }
 
-    default List<Target> range(int start, int end) {
+    public static List<Target> range(int start, int end) {
         return List.of(index(start), index(end));
     }
 }

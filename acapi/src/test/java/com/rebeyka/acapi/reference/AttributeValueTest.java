@@ -45,14 +45,14 @@ public class AttributeValueTest {
         when(mockPlayable.getRawAttribute("health", Types.INT)).thenReturn(mockRawAttribute);
         AttributeValue<Integer> attributeValue = new AttributeValue<>("health", Types.INT);
         
-        assertThat(attributeValue.getValue().getValue(mockPlayable)).isEqualTo(100);
-        assertThat(attributeValue.min().getValue().getValue(mockPlayable)).isEqualTo(50);
-        assertThat(attributeValue.max().getValue().getValue(mockPlayable)).isEqualTo(160);
-        assertThat(attributeValue.initial().getValue().getValue(mockPlayable)).isEqualTo(75);  
+        assertThat(attributeValue.get().getValue(mockPlayable)).isEqualTo(100);
+        assertThat(attributeValue.min().getValue(mockPlayable)).isEqualTo(50);
+        assertThat(attributeValue.max().getValue(mockPlayable)).isEqualTo(160);
+        assertThat(attributeValue.initial().getValue(mockPlayable)).isEqualTo(75);  
 
-        assertThat(attributeValue.raw().getValue().getValue(mockPlayable)).isEqualTo(200);
-        assertThat(attributeValue.raw().min().getValue().getValue(mockPlayable)).isEqualTo(100);
-        assertThat(attributeValue.raw().max().getValue().getValue(mockPlayable)).isEqualTo(300);
-        assertThat(attributeValue.raw().initial().getValue().getValue(mockPlayable)).isEqualTo(140);
+        assertThat(attributeValue.raw().get().getValue(mockPlayable)).isEqualTo(200);
+        assertThat(attributeValue.raw().min().getValue(mockPlayable)).isEqualTo(100);
+        assertThat(attributeValue.raw().max().getValue(mockPlayable)).isEqualTo(300);
+        assertThat(attributeValue.raw().initial().getValue(mockPlayable)).isEqualTo(140);
     }
 }

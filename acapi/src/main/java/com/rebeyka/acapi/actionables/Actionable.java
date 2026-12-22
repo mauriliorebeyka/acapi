@@ -4,13 +4,17 @@ import com.rebeyka.acapi.check.Checkable;
 import com.rebeyka.acapi.entities.GameEntity;
 import com.rebeyka.acapi.entities.gameflow.Play;
 import com.rebeyka.acapi.exceptions.ActionableCopyException;
+import com.rebeyka.acapi.reference.Target;
 
 public abstract class Actionable extends GameEntity implements Cloneable {
 
 	private Play parent;
 
+	protected Target target;
+
 	public Actionable(String id) {
 		super(id);
+		target = Target.origin();
 	}
 
 	public abstract ActionableReturn execute();
@@ -18,6 +22,10 @@ public abstract class Actionable extends GameEntity implements Cloneable {
 	public abstract void rollback();
 
 	public abstract String getMessage();
+
+	public void onTarget(Target target) {
+		this.target = target;
+	}
 
 	public Play getParent() {
 		return parent;

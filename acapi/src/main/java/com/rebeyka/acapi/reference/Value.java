@@ -12,11 +12,11 @@ public interface Value<T extends Comparable<? super T>> {
         return _ -> value;
     }
 
-    static <T extends Comparable<? super T>> Value<T> stack(TypeToken<T> typeToken) {
+    public static <T extends Comparable<? super T>> Value<T> stack(TypeToken<T> typeToken) {
         return playable -> playable.getGame().getExecutionStack().pop(typeToken);
     }
 
-    static <T extends Comparable<? super T>> AttributeValue<T> attribute(String attributeName, TypeToken<T> typeToken) {
+    public static <T extends Comparable<? super T>> AttributeValue<T> attribute(String attributeName, TypeToken<T> typeToken) {
         return new AttributeValue<>(attributeName, typeToken);
     }
 }
