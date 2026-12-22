@@ -2,6 +2,7 @@ package com.rebeyka.acapi.actionables;
 
 import com.rebeyka.acapi.check.Checkable;
 import com.rebeyka.acapi.entities.GameEntity;
+import com.rebeyka.acapi.entities.Playable;
 import com.rebeyka.acapi.entities.gameflow.Play;
 import com.rebeyka.acapi.exceptions.ActionableCopyException;
 import com.rebeyka.acapi.reference.Target;
@@ -23,8 +24,9 @@ public abstract class Actionable extends GameEntity implements Cloneable {
 
 	public abstract String getMessage();
 
-	public void onTarget(Target target) {
+	public Actionable onTarget(Target target) {
 		this.target = target;
+		return this;
 	}
 
 	public Play getParent() {
@@ -39,6 +41,10 @@ public abstract class Actionable extends GameEntity implements Cloneable {
 		return (Actionable)this.clone();
 	}
 	
+	protected Playable getTarget() {
+		return target.getTarget(getParent());
+	}
+
 	public Actionable copy(Play newParent) {
 		try {
 			Actionable copy = (Actionable) doClone();

@@ -1,43 +1,35 @@
 package com.rebeyka.acapi.actionables;
 
 import java.util.function.BiFunction;
-import java.util.function.Function;
 
 import com.rebeyka.acapi.entities.Attribute;
 import com.rebeyka.acapi.entities.Playable;
+import com.rebeyka.acapi.entities.Types;
+import com.rebeyka.acapi.reference.Value;
 
 public class ChangeAttributeActionable<T extends Comparable<? super T>> extends Actionable {
 
-	private Playable origin;
+	String attributeName;
 
-	private Attribute<T> attribute;
-
-	private Function<T, T> function;
+	private Value<T> value;
 
 	private T originalValue;
 
-	public ChangeAttributeActionable(String actionableId, Playable origin, Attribute<T> attribute,
-			Function<T, T> function) {
+	private Attribute<T> attribute;
+
+	public ChangeAttributeActionable(String actionableId, String attributeName, Value<T> value) {
 		super(actionableId);
-		this.origin = origin;
-		this.attribute = attribute;
-		this.function = function;
-	}
-
-	public ChangeAttributeActionable(String actionableId, Playable origin, Attribute<T> attribute, T value) {
-		this(actionableId, origin, attribute, _ -> value);
-	}
-
-	public ChangeAttributeActionable(String actionableId, Playable origin, Attribute<T> attribute, T value,
-			BiFunction<T, T, T> function) {
-		this(actionableId, origin, attribute, _ -> function.apply(attribute.getValue(), value));
+		this.attributeName = attributeName;
+		this.value = value;
 	}
 
 	@Override
 	public ActionableReturn execute() {
+		T newValue = value.getValue(getTarget());
+		attribute = getTarget().getAttribute(attributeName, Types.of(newValue));
 		originalValue = attribute.getValue();
-		T newValue = function.apply(origin.getRawAttribute(attribute.getName(), attribute.getType()).getValue());
-		origin.getRawAttribute(attribute.getName(), attribute.getType()).setValue(newValue);
+		attribute.setValue(newValue);
+
 		return ActionableReturn.empty();
 	}
 
